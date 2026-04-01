@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}任务 {{ task.id }} | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="report-header report-shell">
+  <div>
+    <p class="eyebrow">Task Status</p>
+    <h1>{{ task.contract_name }}</h1>
+    <p class="hero-text">
+      当前状态：{{ task.state }} · 审查配置：{{ task.rule_pack_id }} · 合同类型：{{ task.contract_type }}
+    </p>
+    <div class="hero-actions">
+      <a class="action-link" href="/history">查看全部任务</a>
+      <a class="action-link" href="/">返回工作台</a>
+    </div>
+  </div>
+  <div class="hero-panel compact">
+    <div class="metric-card">
+      <span>创建时间</span>
+      <strong>{{ task.created_at|display_time }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>最近更新</span>
+      <strong>{{ task.updated_at|display_time }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>状态</span>
+      <strong>{{ task.state }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>刷新</span>
+      <strong>{{ "每 3 秒" if refresh else "已停止" }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>处理进度</h2>
+      <p>真实合同审查已改为后台执行，页面会自动刷新。</p>
+    </div>
+    <div class="panel-note">
+      {% if task.state == "failed" %}
+      <strong>任务失败</strong>
+      <p>请查看右侧时间线中的最后一条日志，里面会记录失败原因。</p>
+      {% elif refresh %}
+      <strong>任务执行中</strong>
+      <p>你现在不需要停留在这个页面。任务完成后，再次打开这个链接会直接跳到报告页。</p>
+      {% else %}
+      <strong>任务已结束</strong>
+      <p>如果状态已经完成，刷新后会自动跳转到报告页。</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>审计时间线</h2>
+      <p>用于定位卡住、失败或耗时过长的步骤。</p>
+    </div>
+    <ol class="timeline">
+      {% for event in events %}
+      <li>
+        <strong>{{ event.step }}</strong>
+        <p>{{ event.message }}</p>
+        <span>{{ event.timestamp|display_time }}</span>
+      </li>
+      {% else %}
+      <li>
+        <strong>pending</strong>
+        <p>任务已创建，等待后台线程开始处理。</p>
+        <span>{{ task.created_at|display_time }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </article>
+</section>
+{% if refresh %}
+<script>
+  setTimeout(function () {
+    window.location.reload();
+  }, 3000);
+</script>
+{% endif %}
+{% endblock %}

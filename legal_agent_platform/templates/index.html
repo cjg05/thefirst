@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}工作台 | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="hero hero-dashboard">
+  <div class="hero-copy">
+    <p class="eyebrow">Legal Agent Console</p>
+    <h1>法务审查，不再是一次性输出，而是一条可追溯的执行链。</h1>
+    <p class="hero-text">
+      当前版本已经具备规则包、合同解析、状态机、审计追踪、评分和 Word 导出的完整闭环。
+      如果配置了模型，还会把审查结果提升成更适合法务负责人阅读的简报。
+    </p>
+    <div class="hero-actions">
+      <a class="action-link primary" href="#run-lab">开始审查</a>
+      <a class="action-link" href="/rule-packs">管理规则包</a>
+      <a class="action-link" href="/settings">配置模型</a>
+    </div>
+  </div>
+  <div class="hero-panel dashboard-metrics">
+    <div class="metric-card">
+      <span>规则包</span>
+      <strong>{{ rule_packs|length }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>样本合同</span>
+      <strong>{{ contracts|length }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>历史任务</span>
+      <strong>{{ tasks|length }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>模型层</span>
+      <strong>{{ "已启用" if llm_settings.is_configured() else "规则模式" }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="signal-strip">
+  <article class="signal-card">
+    <p class="eyebrow">Execution</p>
+    <h2>规则包和审查技能都能跑。</h2>
+    <p>选规则包时按你的审查口径执行；不选规则包时，直接走模型驱动的通用合同审查技能。</p>
+  </article>
+  <article class="signal-card">
+    <p class="eyebrow">Governance</p>
+    <h2>每一步都可回看。</h2>
+    <p>任务状态、审计日志、评分结果都保存在本地，适合迭代规则和回归验收。</p>
+  </article>
+  <article class="signal-card">
+    <p class="eyebrow">Readiness</p>
+    <h2>现在可直接体验。</h2>
+    <p>上传合同、导入规则包，即可生成报告和Word格式修订版 。</p>
+  </article>
+</section>
+
+<section id="run-lab">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>真实合同审查</h2>
+      <p>支持 `.docx`、`.txt`、`.md`。没有模型配置也能跑，配置后摘要会更完整。</p>
+    </div>
+    <form class="stack-form" method="post" action="/reviews/upload" enctype="multipart/form-data">
+      <label>
+        <span>规则包</span>
+        <select name="rule_pack_id">
+          <option value="">不选择规则包，使用模型审查技能</option>
+          {% for pack in rule_packs %}
+          <option value="{{ pack.id }}">{{ pack.name }} · {{ pack.version }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>审查技能</span>
+        <select name="skill_id">
+          {% for skill in review_skills %}
+          <option value="{{ skill.id }}">{{ skill.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>合同文件</span>
+        <input type="file" name="file" accept=".docx,.txt,.md">
+      </label>
+      <label>
+        <span>或者直接粘贴合同文本（可选）</span>
+        <textarea name="pasted_text" rows="7" placeholder="粘贴合同正文或条款片段"></textarea>
+      </label>
+      <button type="submit">现在开始审查</button>
+    </form>
+    <div class="panel-note">
+      <strong>当前边界</strong>
+      <p>无规则包模式会直接调用模型做通用法务审查；后续可继续扩展为更多自定义审查技能。</p>
+    </div>
+  </article>
+</section>
+
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>平台骨架</h2>
+      <p>借鉴的是 Claude Code 的工程思路，不是产品外观。</p>
+    </div>
+    <div class="architecture-list">
+      <div class="arch-item">
+        <strong>Tool Registry</strong>
+        <p>专用规则检测器和通用兜底检测器统一注册。</p>
+      </div>
+      <div class="arch-item">
+        <strong>Workflow Runner</strong>
+        <p>从解析合同到评分都在显式状态机里执行。</p>
+      </div>
+      <div class="arch-item">
+        <strong>State & Audit</strong>
+        <p>每个步骤写入 SQLite 审计日志，可回放。</p>
+      </div>
+      <div class="arch-item">
+        <strong>Evaluation</strong>
+        <p>直接对接金标准，输出分维度得分与关键误报漏报。</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>最近任务</h2>
+      <p>完整历史在“任务历史”，规则包在“规则包”，模型在“模型设置”。</p>
+    </div>
+    <div class="task-list">
+      {% for task in tasks %}
+      <a class="task-row" href="/tasks/{{ task.id }}">
+        <div>
+          <strong>{{ task.contract_name }}</strong>
+          <p>{{ task.rule_pack_id }} · {{ task.contract_type }}</p>
+        </div>
+        <div class="task-meta">
+          <span class="state-pill">{{ task.state }}</span>
+          <time>{{ task.created_at|display_time }}</time>
+        </div>
+      </a>
+      {% else %}
+      <p class="muted">还没有运行过任务。</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

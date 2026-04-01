@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+data/runtime/*
+!data/runtime/.gitkeep
+
+data/user/*
+!data/user/rule_packs/
+!data/user/rule_packs/.gitkeep

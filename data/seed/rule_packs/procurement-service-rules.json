@@ -1,0 +1,97 @@
+{
+  "id": "procurement-service-rules",
+  "name": "示例服务审查规则",
+  "version": "2026.04.01",
+  "source": "seed://demo-service-rules.csv",
+  "description": "用于开源版演示的脱敏规则包。",
+  "rules": [
+    {
+      "id": "procurement-service-rules-001",
+      "sequence": 1,
+      "title": "交付验收",
+      "severity": "高",
+      "keywords": [
+        "交付",
+        "验收",
+        "整改"
+      ],
+      "review_requirement": "到货、安装或交付不合格时应赋予甲方拒收、整改或解除救济",
+      "review_note": "重点关注交付失败时是否给了甲方充分救济",
+      "draft_clause": "",
+      "alternative_clause_1": "",
+      "alternative_clause_2": "",
+      "followup_1": "",
+      "followup_2": "",
+      "applicable_contract_types": [],
+      "decision_policy": "contextual",
+      "must_include_any": [],
+      "must_exclude_any": []
+    },
+    {
+      "id": "procurement-service-rules-002",
+      "sequence": 2,
+      "title": "验收标准",
+      "severity": "高",
+      "keywords": [
+        "验收标准",
+        "上游"
+      ],
+      "review_requirement": "验收标准应与上游客户或最终客户标准保持一致",
+      "review_note": "避免上下游验收标准冲突导致风险倒挂",
+      "draft_clause": "",
+      "alternative_clause_1": "",
+      "alternative_clause_2": "",
+      "followup_1": "",
+      "followup_2": "",
+      "applicable_contract_types": [],
+      "decision_policy": "contextual",
+      "must_include_any": [],
+      "must_exclude_any": []
+    },
+    {
+      "id": "procurement-service-rules-003",
+      "sequence": 3,
+      "title": "违约责任",
+      "severity": "高",
+      "keywords": [
+        "违约责任",
+        "上限",
+        "20%"
+      ],
+      "review_requirement": "甲方违约责任应设置明确上限",
+      "review_note": "建议将甲方违约责任控制在合同总价一定比例以内",
+      "draft_clause": "",
+      "alternative_clause_1": "",
+      "alternative_clause_2": "",
+      "followup_1": "",
+      "followup_2": "",
+      "applicable_contract_types": [],
+      "decision_policy": "contextual",
+      "must_include_any": [],
+      "must_exclude_any": []
+    },
+    {
+      "id": "procurement-service-rules-004",
+      "sequence": 4,
+      "title": "争议解决",
+      "severity": "高",
+      "keywords": [
+        "争议解决",
+        "法院",
+        "管辖"
+      ],
+      "review_requirement": "争议解决应优先选择甲方所在地",
+      "review_note": "不接受乙方所在地法院或不明确连接点",
+      "draft_clause": "",
+      "alternative_clause_1": "",
+      "alternative_clause_2": "",
+      "followup_1": "",
+      "followup_2": "",
+      "applicable_contract_types": [],
+      "decision_policy": "contextual",
+      "must_include_any": [],
+      "must_exclude_any": []
+    }
+  ],
+  "scope": "builtin"
+}

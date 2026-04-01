@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}访问验证 | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <article class="panel auth-panel">
+    <div class="panel-header">
+      <h1>访问验证</h1>
+      <p>当前分享链接已开启访问密码，输入密码后才能进入法务审查工作台。</p>
+    </div>
+    <form class="stack-form" method="post" action="/login">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>
+        <span>访问密码</span>
+        <input type="password" name="password" placeholder="请输入访问密码" autofocus required>
+      </label>
+      {% if error %}
+      <p class="auth-error">{{ error }}</p>
+      {% endif %}
+      <button type="submit">进入系统</button>
+    </form>
+    <div class="panel-note">
+      <strong>提示</strong>
+      <p>这是体验版访问密码，不影响系统内部的模型配置和审查逻辑。</p>
+    </div>
+  </article>
+</section>
+{% endblock %}

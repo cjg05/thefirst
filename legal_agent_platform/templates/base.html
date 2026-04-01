@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}法务智能体平台{% endblock %}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div>
+          <a class="brand" href="/">LexFlow</a>
+          <p class="brand-subtitle">规则驱动的法务智能体平台</p>
+        </div>
+        <nav class="nav">
+          <a href="/">工作台</a>
+          <a href="/rule-packs">规则包</a>
+          <a href="/settings">模型设置</a>
+          <a href="/history">任务历史</a>
+          {% if auth_enabled and request.cookies.get("lexflow_access") %}
+          <form class="nav-logout" method="post" action="/logout">
+            <button class="logout-button" type="submit">退出</button>
+          </form>
+          {% endif %}
+        </nav>
+      </header>
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

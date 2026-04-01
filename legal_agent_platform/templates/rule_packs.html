@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}规则包 | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h1>导入规则包</h1>
+      <p>支持 CSV 或 JSON。CSV 至少需要：`规则项id`、`是否启用`、`风险程度`、`关键词`、`检查项`、`审查要求`、`审查说明`。</p>
+    </div>
+    {% if imported %}
+    <div class="notice">
+      <strong>规则包已导入</strong>
+      <p>它已经会出现在首页的规则包下拉框里，可以直接参与审查。</p>
+    </div>
+    {% endif %}
+    <form class="stack-form" method="post" action="/rule-packs/import" enctype="multipart/form-data">
+      <label>
+        <span>规则包名称</span>
+        <input name="pack_name" placeholder="例如：采购合同专项规则包" required>
+      </label>
+      <label>
+        <span>版本号</span>
+        <input name="pack_version" placeholder="例如：2026.04.01" required>
+      </label>
+      <label>
+        <span>说明</span>
+        <textarea name="description" rows="4" placeholder="描述规则包的适用范围、业务场景和边界"></textarea>
+      </label>
+      <label>
+        <span>规则包文件</span>
+        <input type="file" name="file" accept=".csv,.json">
+      </label>
+      <label>
+        <span>或者直接粘贴 CSV / JSON</span>
+        <textarea name="pasted_text" rows="8" placeholder="粘贴规则包内容"></textarea>
+      </label>
+      <button type="submit">保存规则包</button>
+    </form>
+    <div class="notice">
+      <strong>可选增强列</strong>
+      <p>`规则模式` 支持 `required` / `prohibited` / `contextual`；`适用合同类型` 可填 `IS,DT`；`必备词` 和 `禁用词` 可提升自动判定效果。</p>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>规则包列表</h2>
+      <p>内置规则包和你导入的规则包会一起出现在首页可选列表中。</p>
+    </div>
+    <div class="task-list">
+      {% for pack in rule_packs %}
+      <article class="task-row rulepack-row">
+        <div>
+          <strong>{{ pack.name }}</strong>
+          <p>{{ pack.version }} · {{ pack.scope }} · {{ pack.rules|length }} 条规则</p>
+        </div>
+        <div class="task-meta">
+          <span class="state-pill">{{ pack.id }}</span>
+          <a href="/api/rule-packs/{{ pack.id }}.json">导出 JSON</a>
+        </div>
+        <div class="rulepack-preview">
+          {% for rule in pack.rules[:3] %}
+          <p><strong>{{ rule.sequence }}.</strong> {{ rule.title }} <span class="muted">· {{ rule.decision_policy }}</span></p>
+          {% endfor %}
+          {% if pack.rules|length > 3 %}
+          <p class="muted">还有 {{ pack.rules|length - 3 }} 条规则。</p>
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <p class="muted">还没有规则包。</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

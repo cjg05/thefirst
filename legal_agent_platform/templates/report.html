@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}报告 {{ report.contract.name }} | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="report-header report-shell">
+  <div>
+    <p class="eyebrow">Review Report</p>
+    <h1>{{ report.contract.name }}</h1>
+    <p class="hero-text">
+      合同类型：{{ report.contract.contract_type }} · 规则包：{{ report.rule_pack.name }} · 引擎：{{ report.engine_name }}
+    </p>
+    <div class="hero-actions">
+      <a class="action-link primary" href="/reports/{{ report.id }}/docx">下载 Word 报告</a>
+      {% if has_revisable_source %}
+      <a class="action-link" href="/reports/{{ report.id }}/revised-docx">下载修订版合同</a>
+      {% endif %}
+      <a class="action-link" href="/api/reports/{{ report.id }}.json">导出 JSON</a>
+      <a class="action-link" href="/history">返回任务历史</a>
+    </div>
+  </div>
+  <div class="hero-panel compact">
+    <div class="metric-card"><span>风险</span><strong>{{ report.metrics.risk_count }}</strong></div>
+    <div class="metric-card"><span>通过</span><strong>{{ report.metrics.pass_count }}</strong></div>
+    <div class="metric-card"><span>N/A</span><strong>{{ report.metrics.na_count }}</strong></div>
+    <div class="metric-card"><span>待复核</span><strong>{{ report.metrics.needs_review_count }}</strong></div>
+  </div>
+</section>
+
+{% if report.digest %}
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>执行摘要</h2>
+      <p>由 {{ report.digest.generated_by }}{% if report.digest.model_name %} · {{ report.digest.model_name }}{% endif %} 生成。</p>
+    </div>
+    <p class="digest-summary">{{ report.digest.executive_summary }}</p>
+    <div class="digest-columns">
+      <div class="digest-block">
+        <h3>重点风险</h3>
+        <ul class="bullet-list">
+          {% for item in report.digest.risk_overview %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="digest-block">
+        <h3>下一步动作</h3>
+        <ul class="bullet-list">
+          {% for item in report.digest.next_actions %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="panel-note">
+      <strong>复核标记</strong>
+      <p>{{ report.digest.reviewer_flags | join('；') }}</p>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>运行上下文</h2>
+      <p>方便区分规则结论和模型增强层。</p>
+    </div>
+    <div class="info-stack">
+      <div class="info-card">
+        <strong>主判定来源</strong>
+        <p>规则引擎与显式工作流。</p>
+      </div>
+      <div class="info-card">
+        <strong>模型层状态</strong>
+        <p>{% if llm_settings.is_configured() %}已配置 {{ llm_settings.provider_label }} · {{ llm_settings.model }}{% else %}当前未配置，摘要由规则层生成{% endif %}</p>
+      </div>
+      <div class="info-card">
+        <strong>任务标识</strong>
+        <p>{{ report.id }}</p>
+      </div>
+    </div>
+  </article>
+</section>
+{% endif %}
+
+{% if report.scorecard %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>评分结果</h2>
+    <p>基于已配置的金标准自动评分。</p>
+  </div>
+  <div class="score-grid">
+    <div class="score-box total">
+      <span>总分</span>
+      <strong>{{ report.scorecard.weighted_total }}</strong>
+    </div>
+    {% for label, score in report.scorecard.weighted_breakdown.items() %}
+    <div class="score-box">
+      <span>{{ label }}</span>
+      <strong>{{ score }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="kpi-strip">
+    <span>Precision {{ report.scorecard.precision }}</span>
+    <span>Recall {{ report.scorecard.recall }}</span>
+    <span>F1 {{ report.scorecard.f1 }}</span>
+    <span>误报 {{ report.scorecard.false_positive_count }}</span>
+    <span>漏报 {{ report.scorecard.false_negative_count }}</span>
+    <span>高风险漏报 {{ report.scorecard.critical_miss_count }}</span>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>逐条审查结果</h2>
+    <p>报告已支持在线查看和 Word 导出。</p>
+  </div>
+  <div class="finding-list">
+    {% for finding in report.findings %}
+    <article class="finding-card finding-{{ finding.status }}">
+      <div class="finding-head">
+        <div>
+          <p class="finding-id">规则 {{ finding.sequence }}</p>
+          <h3>{{ finding.title }}</h3>
+        </div>
+        <div class="finding-badges">
+          <span class="status-pill status-{{ finding.status }}">{{ finding.status }}</span>
+          <span class="severity-pill">{{ finding.severity }}</span>
+          <span class="confidence-pill">置信度 {{ "%.0f"|format(finding.confidence * 100) }}%</span>
+        </div>
+      </div>
+      <p class="finding-summary">{{ finding.summary }}</p>
+      <p class="finding-rationale">{{ finding.rationale }}</p>
+      {% if finding.evidence %}
+      <div class="evidence-block">
+        {% for evidence in finding.evidence %}
+        <blockquote>
+          <strong>第 {{ evidence.paragraph_index }} 段</strong>
+          <p>{{ evidence.text }}</p>
+        </blockquote>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="finding-footer">
+        <div>
+          <h4>建议修订</h4>
+          <p>{{ finding.suggested_revision }}</p>
+        </div>
+        <div>
+          <h4>跟进提示</h4>
+          <p>{{ finding.followup or "暂无额外跟进提示。" }}</p>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>审计时间线</h2>
+      <p>每一步都落到了任务日志里。</p>
+    </div>
+    <ol class="timeline">
+      {% for event in report.audit_log %}
+      <li>
+        <strong>{{ event.step }}</strong>
+        <p>{{ event.message }}</p>
+        <span>{{ event.timestamp|display_time }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </article>
+
+  {% if report.scorecard %}
+  <article class="panel">
+    <div class="panel-header">
+      <h2>规则级评分</h2>
+      <p>便于快速发现误报、漏报和边界问题。</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>规则</th>
+            <th>期望</th>
+            <th>实际</th>
+            <th>命中</th>
+            <th>准确</th>
+            <th>证据</th>
+            <th>建议</th>
+            <th>可用</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for score in report.scorecard.rule_scores %}
+          <tr>
+            <td>{{ score.rule_id }}. {{ score.title }}</td>
+            <td>{{ score.expected_status }}</td>
+            <td>{{ score.actual_status }}</td>
+            <td>{{ score.hit_score }}</td>
+            <td>{{ score.accuracy_score }}</td>
+            <td>{{ score.evidence_score }}</td>
+            <td>{{ score.suggestion_score }}</td>
+            <td>{{ score.usability_score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% else %}
+  <article class="panel">
+    <div class="panel-header">
+      <h2>说明</h2>
+      <p>本次只生成报告，没有挂金标准评分。</p>
+    </div>
+    <p class="muted">
+      如果你想做横向评测或版本回归，在首页运行任务时为该合同选择对应金标准即可。
+    </p>
+  </article>
+  {% endif %}
+</section>
+{% endblock %}

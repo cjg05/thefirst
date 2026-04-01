@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}任务历史 | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-header">
+    <h1>任务历史</h1>
+    <p>所有审查任务都保存在本地 SQLite 中。</p>
+  </div>
+  <div class="task-list">
+    {% for task in tasks %}
+    <a class="task-row" href="/tasks/{{ task.id }}">
+      <div>
+        <strong>{{ task.contract_name }}</strong>
+        <p>{{ task.rule_pack_id }} · {{ task.contract_type }}</p>
+      </div>
+      <div class="task-meta">
+        <span class="state-pill">{{ task.state }}</span>
+        <time>{{ task.created_at|display_time }}</time>
+      </div>
+    </a>
+    {% else %}
+    <p class="muted">没有找到任务记录。</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

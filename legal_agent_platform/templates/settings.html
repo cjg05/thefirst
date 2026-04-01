@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}模型设置 | 法务智能体平台{% endblock %}
+{% block content %}
+<section class="hero hero-settings">
+  <div class="hero-copy">
+    <p class="eyebrow">Model Layer</p>
+    <h1>给平台接上可插拔的大模型。</h1>
+    <p class="hero-text">
+      当前优先支持 OpenAI 兼容接口。Kimi 2.5 如果提供 `base_url`、`api_key` 和 `model`，
+      这里就可以直接接入。未配置时，平台仍然以规则引擎运行。
+    </p>
+  </div>
+  <div class="hero-panel compact">
+    <div class="metric-card">
+      <span>当前状态</span>
+      <strong>{{ "已启用" if llm_settings.is_configured() else "未配置" }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Provider</span>
+      <strong>{{ llm_settings.provider_label }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-up">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>LLM 配置</h2>
+      <p>保存后，新的审查任务会自动尝试用模型增强摘要和行动建议。</p>
+    </div>
+    {% if saved %}
+    <div class="notice">
+      <strong>配置已保存</strong>
+      <p>新的审查任务会使用最新模型设置；已有报告不会自动重算。</p>
+    </div>
+    {% endif %}
+    <form class="stack-form" method="post" action="/settings/llm">
+      <label class="toggle-row">
+        <span>启用模型增强</span>
+        <input type="checkbox" name="enabled" {% if llm_settings.enabled %}checked{% endif %}>
+      </label>
+      <label>
+        <span>Provider 类型</span>
+        <select name="provider">
+          <option value="openai_compatible" {% if llm_settings.provider == "openai_compatible" %}selected{% endif %}>OpenAI Compatible</option>
+        </select>
+      </label>
+      <label>
+        <span>Provider 显示名</span>
+        <input name="provider_label" value="{{ llm_settings.provider_label }}" placeholder="例如：Kimi 2.5">
+      </label>
+      <label>
+        <span>Base URL</span>
+        <input name="base_url" value="{{ llm_settings.base_url }}" placeholder="例如：https://api.xxx.com/v1">
+      </label>
+      <label>
+        <span>Model</span>
+        <input name="model" value="{{ llm_settings.model }}" placeholder="例如：kimi-k2.5">
+      </label>
+      <label>
+        <span>API Key</span>
+        <input type="password" name="api_key" placeholder="{% if llm_settings.api_key %}已保存：{{ llm_settings.masked_api_key() }}{% else %}输入新的 API Key{% endif %}">
+      </label>
+      <label>
+        <span>Temperature</span>
+        <input type="number" step="0.1" min="0" max="2" name="temperature" value="{{ llm_settings.temperature }}">
+      </label>
+      <p class="muted">提示：`kimi-k2.5` 当前只接受 `temperature = 1`，平台会自动兼容。</p>
+      <label>
+        <span>超时秒数</span>
+        <input type="number" min="5" max="300" name="timeout_seconds" value="{{ llm_settings.timeout_seconds }}">
+      </label>
+      <button type="submit">保存模型设置</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>接入说明</h2>
+      <p>当前版本对模型的要求很简单：兼容 `chat/completions` 接口即可。</p>
+    </div>
+    <div class="info-stack">
+      <div class="info-card">
+        <strong>现在会用模型做什么</strong>
+        <p>把结构化审查结果转成更适合法务负责人阅读的摘要、重点风险和下一步动作。</p>
+      </div>
+      <div class="info-card">
+        <strong>现在不会让模型做什么</strong>
+        <p>不会让模型直接替代规则审查主结论。规则引擎仍然是主判定来源，模型只做增强层。</p>
+      </div>
+      <div class="info-card">
+        <strong>Kimi 接入方式</strong>
+        <p>如果 Kimi 2.5 提供 OpenAI 兼容接口，只需要填 `Provider 显示名`、`Base URL`、`Model` 和 `API Key`。</p>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}
